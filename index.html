@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GREEN-API Test</title>
+    <style>
+        :root {
+          --bg: #f5f7fb;
+          --card: #ffffff;
+          --border: #d9dee8;
+          --text: #1f2937;
+          --muted: #6b7280;
+          --primary: #00a884;
+          --primary-hover: #00906f;
+          --secondary: #f3f4f6;
+          --secondary-hover: #e5e7eb;
+          --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+          margin: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          background: var(--bg);
+          color: var(--text);
+        }
+
+        .page {
+          max-width: 1120px;
+          margin: 40px auto;
+          padding: 0 20px;
+        }
+
+        .layout {
+          display: grid;
+          grid-template-columns: 420px 1fr;
+          gap: 20px;
+          align-items: start;
+        }
+
+        .panel {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          box-shadow: var(--shadow);
+          padding: 20px;
+        }
+
+        h1 {
+          margin: 0 0 20px;
+          font-size: 24px;
+        }
+
+        .field {
+          margin-bottom: 14px;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 6px;
+          font-size: 14px;
+          color: var(--muted);
+        }
+
+        input, textarea {
+          width: 100%;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px 14px;
+          font-size: 14px;
+          outline: none;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          background: #fff;
+        }
+
+        input:focus, textarea:focus {
+          border-color: var(--primary);
+          box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+        }
+
+        textarea { resize: vertical; min-height: 86px; }
+
+        .btn-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin-top: 18px;
+        }
+
+        button {
+          border: none;
+          border-radius: 10px;
+          padding: 12px 16px;
+          font-size: 14px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: transform 0.04s ease, background 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:active { transform: translateY(1px); }
+
+        .btn-primary {
+          background: var(--primary);
+          color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-secondary {
+          background: var(--secondary);
+          color: var(--text);
+          border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: var(--secondary-hover); }
+
+        .response-box {
+          min-height: 640px;
+          width: 100%;
+          font-family: Consolas, Monaco, 'Courier New', monospace;
+          font-size: 13px;
+          line-height: 1.5;
+          background: #0f172a;
+          color: #e2e8f0;
+          border: 1px solid #0f172a;
+        }
+
+        .hint {
+          margin-top: 14px;
+          font-size: 13px;
+          color: var(--muted);
+          line-height: 1.5;
+        }
+
+        .status {
+          margin-top: 10px;
+          font-size: 13px;
+          color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+          .layout { grid-template-columns: 1fr; }
+          .response-box { min-height: 320px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="layout">
+        <section class="panel">
+            <h1>GREEN-API Tester</h1>
+
+            <div class="field">
+                <label for="idInstance">idInstance</label>
+                <input id="idInstance" type="text" placeholder="Например: 1101000001" />
+            </div>
+
+            <div class="field">
+                <label for="apiTokenInstance">ApiTokenInstance</label>
+                <input id="apiTokenInstance" type="text" placeholder="Введите токен инстанса" />
+            </div>
+
+            <div class="field">
+                <label for="chatId">Номер получателя / chatId</label>
+                <input id="chatId" type="text" placeholder="79991234567@c.us" />
+            </div>
+
+            <div class="field">
+                <label for="message">Текст сообщения</label>
+                <textarea id="message" placeholder="Введите текст для sendMessage"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="fileUrl">Ссылка на файл</label>
+                <input id="fileUrl" type="url" placeholder="https://example.com/file.pdf" />
+            </div>
+
+            <div class="field">
+                <label for="fileName">Имя файла</label>
+                <input id="fileName" type="text" placeholder="file.pdf" />
+            </div>
+
+            <div class="field">
+                <label for="caption">Подпись к файлу</label>
+                <input id="caption" type="text" placeholder="Необязательно" />
+            </div>
+
+            <div class="btn-grid">
+                <button class="btn-secondary" id="getSettingsBtn">getSettings</button>
+                <button class="btn-secondary" id="getStateInstanceBtn">getStateInstance</button>
+                <button class="btn-primary" id="sendMessageBtn">sendMessage</button>
+                <button class="btn-primary" id="sendFileByUrlBtn">sendFileByUrl</button>
+            </div>
+
+            <div class="status" id="status">Готово к работе</div>
+
+            <div class="hint">
+                Для отправки сообщений укажите chatId в формате <b>79991234567@c.us</b>.<br />
+                Инстанс должен быть авторизован через QR-код в личном кабинете GREEN-API.
+            </div>
+        </section>
+
+        <section class="panel">
+            <label for="response">Ответ API</label>
+            <textarea id="response" class="response-box" readonly placeholder="Здесь появится ответ методов GREEN-API..."></textarea>
+        </section>
+    </div>
+</div>
+
+<script>
+    const idInstanceEl = document.getElementById('idInstance');
+    const apiTokenEl = document.getElementById('apiTokenInstance');
+    const chatIdEl = document.getElementById('chatId');
+    const messageEl = document.getElementById('message');
+    const fileUrlEl = document.getElementById('fileUrl');
+    const fileNameEl = document.getElementById('fileName');
+    const captionEl = document.getElementById('caption');
+    const responseEl = document.getElementById('response');
+    const statusEl = document.getElementById('status');
+
+    const STORAGE_KEY = 'green_api_test_form_v1';
+
+    function loadForm() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        idInstanceEl.value = saved.idInstance || '';
+        apiTokenEl.value = saved.apiTokenInstance || '';
+        chatIdEl.value = saved.chatId || '';
+        messageEl.value = saved.message || 'Hello from GREEN-API test page';
+        fileUrlEl.value = saved.fileUrl || 'https://raw.githubusercontent.com/github/explore/main/topics/html/html.png';
+        fileNameEl.value = saved.fileName || 'html.png';
+        captionEl.value = saved.caption || 'Test file from GREEN-API page';
+      } catch (_) {}
+    }
+
+    function saveForm() {
+      const payload = {
+        idInstance: idInstanceEl.value.trim(),
+        apiTokenInstance: apiTokenEl.value.trim(),
+        chatId: chatIdEl.value.trim(),
+        message: messageEl.value,
+        fileUrl: fileUrlEl.value.trim(),
+        fileName: fileNameEl.value.trim(),
+        caption: captionEl.value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function setStatus(text, isError = false) {
+      statusEl.textContent = text;
+      statusEl.style.color = isError ? '#dc2626' : '#6b7280';
+    }
+
+    function validateCredentials() {
+      const idInstance = idInstanceEl.value.trim();
+      const apiTokenInstance = apiTokenEl.value.trim();
+
+      if (!idInstance || !apiTokenInstance) {
+        throw new Error('Заполните idInstance и ApiTokenInstance');
+      }
+
+      return { idInstance, apiTokenInstance };
+    }
+
+    function buildUrl(method) {
+      const { idInstance, apiTokenInstance } = validateCredentials();
+      return `https://api.green-api.com/waInstance${idInstance}/${method}/${apiTokenInstance}`;
+    }
+
+    async function callApi(method, body = null) {
+      saveForm();
+      setStatus(`Выполняется ${method}...`);
+
+      const options = {
+        method: body ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      };
+
+      if (body) {
+        options.body = JSON.stringify(body);
+      }
+
+      try {
+        const response = await fetch(buildUrl(method), options);
+        const text = await response.text();
+
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+
+        const result = {
+          method,
+          ok: response.ok,
+          status: response.status,
+          statusText: response.statusText,
+          requestBody: body,
+          response: data,
+          timestamp: new Date().toLocaleString()
+        };
+
+        responseEl.value = JSON.stringify(result, null, 2);
+        setStatus(`${method} выполнен: HTTP ${response.status}`, !response.ok);
+      } catch (error) {
+        responseEl.value = JSON.stringify({
+          method,
+          error: error.message,
+          timestamp: new Date().toLocaleString()
+        }, null, 2);
+        setStatus(`${method} завершился с ошибкой`, true);
+      }
+    }
+
+    document.getElementById('getSettingsBtn').addEventListener('click', async () => {
+      try {
+        await callApi('getSettings');
+      } catch (error) {
+        responseEl.value = JSON.stringify({ error: error.message }, null, 2);
+        setStatus(error.message, true);
+      }
+    });
+
+    document.getElementById('getStateInstanceBtn').addEventListener('click', async () => {
+      try {
+        await callApi('getStateInstance');
+      } catch (error) {
+        responseEl.value = JSON.stringify({ error: error.message }, null, 2);
+        setStatus(error.message, true);
+      }
+    });
+
+    document.getElementById('sendMessageBtn').addEventListener('click', async () => {
+      try {
+        const chatId = chatIdEl.value.trim();
+        const message = messageEl.value.trim();
+
+        if (!chatId || !message) {
+          throw new Error('Для sendMessage заполните chatId и текст сообщения');
+        }
+
+        await callApi('sendMessage', { chatId, message });
+      } catch (error) {
+        responseEl.value = JSON.stringify({ error: error.message }, null, 2);
+        setStatus(error.message, true);
+      }
+    });
+
+    document.getElementById('sendFileByUrlBtn').addEventListener('click', async () => {
+      try {
+        const chatId = chatIdEl.value.trim();
+        const urlFile = fileUrlEl.value.trim();
+        const fileName = fileNameEl.value.trim();
+        const caption = captionEl.value.trim();
+
+        if (!chatId || !urlFile || !fileName) {
+          throw new Error('Для sendFileByUrl заполните chatId, fileUrl и fileName');
+        }
+
+        const body = { chatId, urlFile, fileName };
+        if (caption) body.caption = caption;
+
+        await callApi('sendFileByUrl', body);
+      } catch (error) {
+        responseEl.value = JSON.stringify({ error: error.message }, null, 2);
+        setStatus(error.message, true);
+      }
+    });
+
+    [idInstanceEl, apiTokenEl, chatIdEl, messageEl, fileUrlEl, fileNameEl, captionEl].forEach((el) => {
+      el.addEventListener('input', saveForm);
+    });
+
+    loadForm();
+</script>
+</body>
+</html>
